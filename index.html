@@ -138,6 +138,11 @@ body{
 .hero-stat i{color:var(--primary);font-size:1.1rem;}
 .hero-stat .hero-stat-number{font-weight:800;font-size:1.15rem;color:var(--text);}
 .hero-stat .hero-stat-label{font-size:0.85rem;color:var(--secondary);font-weight:600;}
+.hero-stat .hero-stat-number{font-variant-numeric:tabular-nums;}
+.slot{display:inline-flex;height:1.3em;line-height:1.3em;overflow:hidden;vertical-align:bottom;}
+.slot-col{display:block;width:0.62em;height:1.3em;overflow:hidden;}
+.slot-strip{display:flex;flex-direction:column;will-change:transform;}
+.slot-strip span{display:block;height:1.3em;text-align:center;}
 .hero-stat.is-loading .hero-stat-number{opacity:0.5;}
 
 .btn{
@@ -441,6 +446,48 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
   font-size:0.82rem;font-weight:700;color:var(--primary);
 }
 
+/* ========== CONTRIBUTE ========== */
+#contribute{border-top:1px solid var(--border);}
+.ctb-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;max-width:960px;margin:0 auto;align-items:start;}
+.ctb-stack{display:flex;flex-direction:column;gap:20px;}
+.ctb-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);}
+.ctb-card h3{font-size:1.05rem;font-weight:800;display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.ctb-card h3 i{color:var(--primary);}
+.ctb-card .ctb-sub{color:var(--secondary);font-size:0.88rem;margin-bottom:18px;}
+.ctb-form{display:flex;flex-direction:column;gap:16px;}
+.ctb-stars{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.ctb-star{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);font-size:1.5rem;color:var(--border);transition:color .12s ease,transform .1s ease,background .12s ease;}
+.ctb-star:hover{background:var(--bg);}
+.ctb-star:active{transform:scale(0.9);}
+.ctb-star.on{color:var(--primary);}
+.ctb-rating-label{font-size:0.85rem;font-weight:700;color:var(--secondary);margin-left:8px;min-height:1.2em;}
+.ctb-pills{display:flex;gap:8px;flex-wrap:wrap;}
+.ctb-pills input{position:absolute;opacity:0;pointer-events:none;}
+.ctb-pills label{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;border:1.5px solid var(--border);background:var(--bg);font-size:0.85rem;font-weight:700;color:var(--text);cursor:pointer;transition:border-color .15s ease,background .15s ease,color .15s ease;}
+.ctb-pills label:hover{border-color:var(--primary);}
+.ctb-pills input:checked + label{background:var(--primary);border-color:var(--primary);color:#fff;}
+.ctb-pills input:focus-visible + label{outline:3px solid var(--primary-dark);outline-offset:2px;}
+textarea.ctb-textarea{width:100%;min-height:120px;resize:vertical;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 12px;font-size:0.92rem;font-weight:500;line-height:1.5;color:var(--text);transition:border-color .15s ease,background .15s ease;}
+textarea.ctb-textarea:focus{border-color:var(--primary);background:var(--surface);}
+.field.invalid textarea.ctb-textarea{border-color:var(--primary);}
+.ctb-count{font-size:0.72rem;color:var(--secondary);text-align:right;font-weight:500;}
+.ctb-privacy{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:0.78rem;color:var(--secondary);}
+.ctb-privacy i{color:var(--primary);margin-top:2px;}
+.ctb-amounts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.ctb-amounts button{padding:9px 16px;border-radius:999px;border:1.5px solid var(--border);background:var(--bg);font-weight:700;font-size:0.88rem;color:var(--text);transition:border-color .15s ease,background .15s ease,color .15s ease;}
+.ctb-amounts button:hover{border-color:var(--primary);}
+.ctb-amounts button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff;}
+.ctb-upi{display:none;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px dashed var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-top:12px;font-size:0.85rem;font-weight:700;}
+.ctb-upi.show{display:flex;}
+.ctb-upi code{font-family:inherit;word-break:break-all;}
+.ctb-upi button{color:var(--primary);font-weight:700;font-size:0.82rem;flex-shrink:0;}
+.ctb-links{display:flex;flex-direction:column;gap:10px;}
+.ctb-note{font-size:0.75rem;color:var(--secondary);margin-top:12px;}
+@media (max-width:820px){
+  .ctb-grid{grid-template-columns:1fr;}
+  .ctb-card{padding:20px;}
+}
+
 /* ========== FOOTER ========== */
 .site-footer{background:var(--text);color:#D9DCE0;padding:40px 0 24px;}
 .footer-top{
@@ -496,6 +543,7 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
       <a href="#find" class="nav-link">Find Donors</a>
       <a href="#register" class="nav-link">Register</a>
       <a href="#about" class="nav-link">About</a>
+      <a href="#contribute" class="nav-link">Contribute</a>
       <a href="#register" class="nav-link cta">Become a Donor</a>
     </nav>
   </div>
@@ -514,7 +562,7 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
       </div>
       <div class="hero-stat is-loading" id="heroStat" aria-live="polite">
         <i class="fa-solid fa-users"></i>
-        <span><span class="hero-stat-number" id="heroStatNumber">&ndash;</span> <span class="hero-stat-label">registered donors</span></span>
+        <span><span class="hero-stat-number" id="heroStatNumber">0000</span> <span class="hero-stat-label">registered donors</span></span>
       </div>
     </div>
   </section>
@@ -641,7 +689,7 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
           <div class="form-grid">
             <div class="field full">
               <label for="fullName">Full Name</label>
-              <input type="text" id="fullName" autocomplete="name" placeholder="e.g. Rahul Debbarma">
+              <input type="text" id="fullName" autocomplete="name" placeholder="Enter full name (first name and last name)">
               <span class="error-text" id="err-fullName"></span>
             </div>
 
@@ -796,6 +844,101 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
     </div>
   </section>
 
+  <section id="contribute">
+    <div class="container">
+      <div class="section-head">
+        <h2>Help Improve ROKTO.</h2>
+        <p>ROKTO is built with and for the community. Rate the app, share an idea, or support its upkeep.</p>
+      </div>
+
+      <div class="ctb-grid">
+
+        <div class="ctb-card">
+          <h3><i class="fa-solid fa-comment-dots"></i> Rate &amp; Give Feedback</h3>
+          <p class="ctb-sub">Your suggestions go straight to our public GitHub Issues board, where the team tracks and acts on them.</p>
+
+          <div class="ctb-form" id="ctbForm">
+            <div class="field">
+              <span class="field-label" id="ctbRateLabel">How would you rate ROKTO?</span>
+              <div class="ctb-stars" role="radiogroup" aria-labelledby="ctbRateLabel" id="ctbStars">
+                <button type="button" class="ctb-star" role="radio" aria-checked="false" aria-label="1 star" data-value="1"><i class="fa-solid fa-star"></i></button>
+                <button type="button" class="ctb-star" role="radio" aria-checked="false" aria-label="2 stars" data-value="2"><i class="fa-solid fa-star"></i></button>
+                <button type="button" class="ctb-star" role="radio" aria-checked="false" aria-label="3 stars" data-value="3"><i class="fa-solid fa-star"></i></button>
+                <button type="button" class="ctb-star" role="radio" aria-checked="false" aria-label="4 stars" data-value="4"><i class="fa-solid fa-star"></i></button>
+                <button type="button" class="ctb-star" role="radio" aria-checked="false" aria-label="5 stars" data-value="5"><i class="fa-solid fa-star"></i></button>
+                <span class="ctb-rating-label" id="ctbRatingText" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label" id="ctbTypeLabel">What kind of feedback is this?</span>
+              <div class="ctb-pills" role="radiogroup" aria-labelledby="ctbTypeLabel">
+                <input type="radio" name="ctbType" id="ctbTypeIdea" value="suggestion" checked>
+                <label for="ctbTypeIdea"><i class="fa-solid fa-lightbulb"></i> Suggestion</label>
+                <input type="radio" name="ctbType" id="ctbTypeBug" value="bug">
+                <label for="ctbTypeBug"><i class="fa-solid fa-bug"></i> Bug</label>
+                <input type="radio" name="ctbType" id="ctbTypeOther" value="other">
+                <label for="ctbTypeOther"><i class="fa-solid fa-comment"></i> Other</label>
+              </div>
+            </div>
+
+            <div class="field" id="ctbMsgField">
+              <label for="ctbMessage">Your feedback or idea</label>
+              <textarea id="ctbMessage" class="ctb-textarea" maxlength="1500" placeholder="What works well? What should we improve or add?"></textarea>
+              <div class="ctb-count"><span id="ctbCount">0</span>/1500</div>
+              <div class="error-text" id="ctbMsgError" aria-live="polite"></div>
+            </div>
+
+
+            <div class="ctb-privacy">
+              <i class="fa-solid fa-circle-info"></i>
+              <span>GitHub Issues are <strong>public</strong>. Please don't include phone numbers, addresses or any donor details.</span>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-block" id="ctbSubmit">
+              <i class="fa-brands fa-github"></i> Submit on GitHub
+            </button>
+            <div class="form-feedback success" id="ctbFeedback" role="status">
+              <i class="fa-solid fa-circle-check"></i>
+              <span id="ctbFeedbackText"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ctb-stack">
+
+          <div class="ctb-card">
+            <h3><i class="fa-solid fa-heart"></i> Support ROKTO</h3>
+            <p class="ctb-sub">ROKTO is free for everyone. If it's useful to you, you can chip in to help keep it running. Donations are optional and entirely voluntary.</p>
+            <div class="ctb-amounts" role="group" aria-label="Donation amount">
+              <button type="button" data-amt="50" aria-pressed="false">&#8377;50</button>
+              <button type="button" data-amt="100" aria-pressed="true">&#8377;100</button>
+              <button type="button" data-amt="250" aria-pressed="false">&#8377;250</button>
+              <button type="button" data-amt="500" aria-pressed="false">&#8377;500</button>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" id="ctbDonate">
+              <i class="fa-solid fa-hand-holding-heart"></i> Donate via UPI
+            </button>
+            <div class="ctb-upi" id="ctbUpiRow">
+              <code id="ctbUpiId"></code>
+              <button type="button" id="ctbUpiCopy">Copy</button>
+            </div>
+          </div>
+
+          <div class="ctb-card">
+            <h3><i class="fa-brands fa-github"></i> Open Source</h3>
+            <p class="ctb-sub">Prefer to help directly? Star the project, report an issue or contribute code.</p>
+            <div class="ctb-links">
+              <a class="btn btn-outline btn-block" href="https://github.com/ronakksdevelopment/rokto.app" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-star"></i> Star on GitHub</a>
+              <a class="btn btn-outline btn-block" href="https://github.com/ronakksdevelopment/rokto.app/issues" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-list-check"></i> View open issues</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="site-footer">
@@ -816,7 +959,8 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
         </div>
         <div class="footer-col">
           <h4>Links</h4>
-          <a href="#" id="githubLink" rel="noopener noreferrer" target="_blank">GitHub Repository</a>
+          <a href="https://github.com/ronakksdevelopment/rokto.app" id="githubLink" rel="noopener noreferrer" target="_blank">GitHub Repository</a>
+          <a href="#contribute">Contribute &amp; Feedback</a>
           <a href="#about">About ROKTO</a>
         </div>
         <div class="footer-col">
@@ -947,6 +1091,55 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
   var heroStatNumberEl = document.getElementById('heroStatNumber');
   var HERO_STAT_REFRESH_MS = 45000; /* 45 seconds */
 
+  /* Slot machine counter: digits roll 0-9 from low to high, quickly */
+  var slotValue = null;
+  function buildSlotCols(n){
+    heroStatNumberEl.innerHTML = '';
+    var wrap = document.createElement('span');
+    wrap.className = 'slot';
+    for (var i = 0; i < n; i++){
+      var col = document.createElement('span');
+      col.className = 'slot-col';
+      var strip = document.createElement('span');
+      strip.className = 'slot-strip';
+      for (var k = 0; k < 20; k++){
+        var d = document.createElement('span');
+        d.textContent = String(k % 10);
+        strip.appendChild(d);
+      }
+      col.appendChild(strip);
+      wrap.appendChild(col);
+    }
+    heroStatNumberEl.appendChild(wrap);
+    return wrap;
+  }
+  function rollTo(target){
+    var str = String(target);
+    while (str.length < 4) str = '0' + str;
+    var wrap = heroStatNumberEl.querySelector('.slot');
+    var oldLen = wrap ? wrap.children.length : 0;
+    var oldStr = (slotValue === null) ? '' : String(slotValue);
+    while (oldStr && oldStr.length < 4) oldStr = '0' + oldStr;
+    if (!wrap || oldLen !== str.length){
+      wrap = buildSlotCols(str.length);
+      oldStr = '';
+    }
+    heroStatNumberEl.setAttribute('aria-label', str);
+    var cols = wrap.children;
+    for (var i = 0; i < cols.length; i++){
+      (function(strip, from, to, delay){
+        strip.style.transition = 'none';
+        strip.style.transform = 'translateY(' + (-from * 1.3) + 'em)';
+        void strip.offsetHeight;
+        setTimeout(function(){
+          strip.style.transition = 'transform ' + (700 + delay) + 'ms cubic-bezier(.15,.6,.2,1)';
+          strip.style.transform = 'translateY(' + (-(10 + to) * 1.3) + 'em)';
+        }, 30 + delay);
+      })(cols[i].firstChild, oldStr ? parseInt(oldStr.charAt(i) || '0', 10) : 0, parseInt(str.charAt(i), 10), i * 90);
+    }
+    slotValue = target;
+  }
+
   function refreshHeroDonorCount(){
     if (!backendConfigured() || !heroStatEl || !heroStatNumberEl) return;
 
@@ -956,7 +1149,7 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
       .then(function(res){ return res.json(); })
       .then(function(data){
         if (data && data.success && Array.isArray(data.donors)){
-          heroStatNumberEl.textContent = String(data.donors.length);
+          if (data.donors.length !== slotValue) rollTo(data.donors.length);
           heroStatEl.classList.remove('is-loading');
         }
         /* On an unsuccessful response, leave the last known good number
@@ -1806,10 +1999,173 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
   document.getElementById('consent').addEventListener('change', function(){ setError('consent', ''); });
 
   /* ===================== FOOTER PLACEHOLDER LINKS ===================== */
-  document.getElementById('githubLink').addEventListener('click', function(e){
-    e.preventDefault();
-    showToast('GitHub repository link will be added here once published.');
-  });
+  /* ===================== CONTRIBUTE: RATING, FEEDBACK -> GITHUB ISSUES, DONATE ===================== */
+  (function(){
+    var REPO_URL = 'https://github.com/ronakksdevelopment/rokto.app';
+
+    /* Set your UPI ID here to switch on donations, e.g. 'yourname@okhdfcbank' */
+    var DONATE_UPI_ID = '';
+    var DONATE_PAYEE  = 'ROKTO';
+
+    /* ----- Star rating ----- */
+    var starsWrap = document.getElementById('ctbStars');
+    var stars = Array.prototype.slice.call(starsWrap.querySelectorAll('.ctb-star'));
+    var ratingText = document.getElementById('ctbRatingText');
+    var RATING_WORDS = ['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent'];
+    var rating = 0;
+
+    function paintStars(n){
+      stars.forEach(function(st, i){
+        st.classList.toggle('on', i < n);
+      });
+    }
+    function setRating(n){
+      rating = n;
+      paintStars(n);
+      stars.forEach(function(st, i){
+        st.setAttribute('aria-checked', String(i + 1 === n));
+        st.tabIndex = (n === 0 ? (i === 0 ? 0 : -1) : (i + 1 === n ? 0 : -1));
+      });
+      ratingText.textContent = RATING_WORDS[n] || '';
+    }
+    stars.forEach(function(st, i){
+      st.addEventListener('click', function(){
+        var v = i + 1;
+        setRating(rating === v ? 0 : v);
+      });
+      st.addEventListener('mouseenter', function(){ paintStars(i + 1); });
+      st.addEventListener('keydown', function(e){
+        var next = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp'){ next = Math.min(5, (rating || 0) + 1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown'){ next = Math.max(1, (rating || 2) - 1); }
+        if (next !== null){
+          e.preventDefault();
+          setRating(next);
+          stars[next - 1].focus();
+        }
+      });
+    });
+    starsWrap.addEventListener('mouseleave', function(){ paintStars(rating); });
+    setRating(0);
+
+    /* ----- Message counter ----- */
+    var msgEl = document.getElementById('ctbMessage');
+    var countEl = document.getElementById('ctbCount');
+    var msgField = document.getElementById('ctbMsgField');
+    var msgError = document.getElementById('ctbMsgError');
+    msgEl.addEventListener('input', function(){
+      countEl.textContent = String(msgEl.value.length);
+      msgField.classList.remove('invalid');
+      msgError.textContent = '';
+    });
+
+    /* ----- Submit -> pre-filled GitHub issue ----- */
+    var TYPE_META = {
+      suggestion: { tag: 'Suggestion', label: 'enhancement' },
+      bug:        { tag: 'Bug',        label: 'bug' },
+      other:      { tag: 'Feedback',   label: 'feedback' }
+    };
+    var submitBtn = document.getElementById('ctbSubmit');
+    var feedbackBox = document.getElementById('ctbFeedback');
+    var feedbackText = document.getElementById('ctbFeedbackText');
+
+    function selectedType(){
+      var el = document.querySelector('input[name="ctbType"]:checked');
+      return el ? el.value : 'suggestion';
+    }
+    function starString(n){
+      var out = '';
+      for (var i = 1; i <= 5; i++) out += (i <= n ? '\u2605' : '\u2606');
+      return out;
+    }
+
+    submitBtn.addEventListener('click', function(){
+      var message = msgEl.value.trim();
+      var type = selectedType();
+
+      if (!rating && message.length < 10){
+        msgField.classList.add('invalid');
+        msgError.textContent = 'Please add a rating, or write at least a short message (10+ characters).';
+        msgEl.focus();
+        return;
+      }
+      if (message && message.length < 10){
+        msgField.classList.add('invalid');
+        msgError.textContent = 'Please write a little more so we can understand your feedback.';
+        msgEl.focus();
+        return;
+      }
+
+      var meta = TYPE_META[type] || TYPE_META.other;
+      var titleCore = message
+        ? message.replace(/\s+/g, ' ').slice(0, 70) + (message.length > 70 ? '\u2026' : '')
+        : 'Rated ' + rating + '/5';
+      var title = '[' + meta.tag + '] ' + titleCore;
+
+      var body = '**Type:** ' + meta.tag + '\n';
+      if (rating) body += '**Rating:** ' + starString(rating) + ' (' + rating + '/5)\n';
+      body += '**From:** Community member\n';
+      if (message) body += '\n### Feedback\n' + message + '\n';
+      body += '\n---\n_Submitted from the ROKTO web app._';
+
+      var url = REPO_URL + '/issues/new'
+        + '?title=' + encodeURIComponent(title)
+        + '&body=' + encodeURIComponent(body)
+        + '&labels=' + encodeURIComponent(meta.label);
+
+      var win = window.open(url, '_blank', 'noopener,noreferrer');
+      feedbackText.textContent = win
+        ? 'Thank you! GitHub opened in a new tab. Press "Submit new issue" there to send your feedback.'
+        : 'Your browser blocked the new tab. Please allow pop-ups for this site and try again.';
+      feedbackBox.classList.toggle('error', !win);
+      feedbackBox.classList.toggle('success', !!win);
+      feedbackBox.querySelector('i').className = win ? 'fa-solid fa-circle-check' : 'fa-solid fa-triangle-exclamation';
+      feedbackBox.classList.add('show');
+    });
+
+    /* ----- Donate (UPI) ----- */
+    var amount = 100;
+    var amtBtns = Array.prototype.slice.call(document.querySelectorAll('.ctb-amounts button'));
+    amtBtns.forEach(function(b){
+      b.addEventListener('click', function(){
+        amount = parseInt(b.getAttribute('data-amt'), 10);
+        amtBtns.forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
+
+    var upiRow = document.getElementById('ctbUpiRow');
+    var upiIdEl = document.getElementById('ctbUpiId');
+    var upiCopy = document.getElementById('ctbUpiCopy');
+    if (DONATE_UPI_ID){
+      upiIdEl.textContent = DONATE_UPI_ID;
+      upiRow.classList.add('show');
+    }
+
+    function copyText(text, okMsg){
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ showToast(okMsg); }, function(){ showToast('Could not copy. Please copy it manually.'); });
+      } else {
+        showToast('Could not copy. Please copy it manually.');
+      }
+    }
+    upiCopy.addEventListener('click', function(){ copyText(DONATE_UPI_ID, 'UPI ID copied.'); });
+
+    document.getElementById('ctbDonate').addEventListener('click', function(){
+      if (!DONATE_UPI_ID){
+        showToast('Donations are not open yet. Thank you for the thought!');
+        return;
+      }
+      var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile){
+        window.location.href = 'upi://pay?pa=' + encodeURIComponent(DONATE_UPI_ID)
+          + '&pn=' + encodeURIComponent(DONATE_PAYEE)
+          + '&am=' + amount + '&cu=INR'
+          + '&tn=' + encodeURIComponent('Donation to ROKTO');
+      } else {
+        copyText(DONATE_UPI_ID, 'UPI ID copied. Open any UPI app and pay \u20B9' + amount + '.');
+      }
+    });
+  })();
   document.getElementById('privacyLink').addEventListener('click', function(e){
     e.preventDefault();
     showToast('Registered donor data is stored in ROKTO\'s connected Google Sheet and shown only as described on this page.');
