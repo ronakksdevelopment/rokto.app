@@ -129,6 +129,15 @@ body{
 .hero h1 span{color:var(--primary);}
 .hero p{color:var(--secondary);font-size:1.05rem;max-width:520px;}
 .hero-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px;}
+.hero-stat{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--bg);border:1px solid var(--border);
+  padding:10px 20px;border-radius:999px;margin-top:4px;
+}
+.hero-stat i{color:var(--primary);font-size:1.1rem;}
+.hero-stat .hero-stat-number{font-weight:800;font-size:1.15rem;color:var(--text);}
+.hero-stat .hero-stat-label{font-size:0.85rem;color:var(--secondary);font-weight:600;}
+.hero-stat.is-loading .hero-stat-number{opacity:0.5;}
 
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -493,6 +502,10 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
       <div class="hero-actions">
         <a href="#find" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Find Donors</a>
         <a href="#register" class="btn btn-outline"><i class="fa-solid fa-droplet"></i> Become a Donor</a>
+      </div>
+      <div class="hero-stat is-loading" id="heroStat" aria-live="polite">
+        <i class="fa-solid fa-users"></i>
+        <span><span class="hero-stat-number" id="heroStatNumber">&ndash;</span> <span class="hero-stat-label">registered donors</span></span>
       </div>
     </div>
   </section>
@@ -910,6 +923,40 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
         donorsLoadError = true;
         donors = [];
         return donors;
+      });
+  }
+
+  /* ===================================================
+     LIVE TOTAL DONOR COUNT (hero section)
+     Deliberately uses its OWN fetch call and OWN variables,
+     completely separate from the `donors` / `donorsLoadError`
+     used by the Find Donors search above. This means the
+     periodic auto-refresh here can never interfere with,
+     overwrite, or race against a user's search in progress.
+  =================================================== */
+  var heroStatEl = document.getElementById('heroStat');
+  var heroStatNumberEl = document.getElementById('heroStatNumber');
+  var HERO_STAT_REFRESH_MS = 45000; /* 45 seconds */
+
+  function refreshHeroDonorCount(){
+    if (!backendConfigured() || !heroStatEl || !heroStatNumberEl) return;
+
+    heroStatEl.classList.add('is-loading');
+
+    fetch(SCRIPT_URL, { method: 'GET' })
+      .then(function(res){ return res.json(); })
+      .then(function(data){
+        if (data && data.success && Array.isArray(data.donors)){
+          heroStatNumberEl.textContent = String(data.donors.length);
+          heroStatEl.classList.remove('is-loading');
+        }
+        /* On an unsuccessful response, leave the last known good number
+           showing rather than replacing it with an error state. */
+      })
+      .catch(function(){
+        /* Silently keep showing the last known good number on failure;
+           the hero stat is a nice-to-have, not critical UI, so it should
+           never show an alarming error to visitors. */
       });
   }
 
@@ -1722,6 +1769,10 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
       }
     }
   })();
+
+  /* ===================== LIVE TOTAL DONOR COUNT: init ===================== */
+  refreshHeroDonorCount();
+  setInterval(refreshHeroDonorCount, HERO_STAT_REFRESH_MS);
 
 })();
 </script>
