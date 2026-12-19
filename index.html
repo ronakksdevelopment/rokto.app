@@ -313,9 +313,13 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
 .updated-tag i{font-size:0.7rem;}
 .updated-tag.stale{color:#B8742E;}
 .donor-contact{
-  margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-top:4px;display:flex;align-items:stretch;justify-content:center;gap:8px;
+}
+.donor-contact a, .donor-contact button{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
   background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);
   padding:10px;font-weight:700;font-size:0.9rem;color:var(--primary);
+  cursor:pointer;font-family:inherit;text-decoration:none;
 }
 .contact-note{
   font-size:0.74rem;color:var(--secondary);font-weight:500;line-height:1.4;text-align:center;
@@ -586,8 +590,8 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
       <div class="results-area" id="emptyStateArea">
         <div class="empty-state">
           <i class="fa-solid fa-droplet"></i>
-          <h3>No donors registered yet</h3>
-          <p>ROKTO is just getting started in Agartala. Be the first to register as a donor and help build the community.</p>
+          <h3>Enter the fields and click Find Donor</h3>
+          <p>Fill in the search fields above and click Find Donor to see matching donors in Agartala.</p>
         </div>
       </div>
     </div>
@@ -1183,9 +1187,24 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
           (staleFlag ? ', may be outdated' : '') + '</span>'
         : '') +
       (donor.mobile
-        ? '<div class="donor-contact"><i class="fa-solid fa-phone"></i>' + escapeHtml(donor.mobile) + '</div>' +
+        ? '<div class="donor-contact">' +
+            '<a href="tel:' + escapeHtml(donor.mobile) + '"><i class="fa-solid fa-phone"></i>Call</a>' +
+            '<button type="button" class="copy-mobile-btn" data-mobile="' + escapeHtml(donor.mobile) + '"><i class="fa-solid fa-copy"></i>Copy</button>' +
+          '</div>' +
           (!isAvailable ? '<p class="contact-note">Marked unavailable, but still worth a call to confirm, status may not be up to date.</p>' : '')
         : '');
+    card.querySelectorAll('.copy-mobile-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var num = btn.getAttribute('data-mobile');
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(num).then(function(){
+            var old = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check"></i>Copied';
+            setTimeout(function(){ btn.innerHTML = old; }, 1500);
+          });
+        }
+      });
+    });
     return card;
   }
 
