@@ -283,7 +283,10 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
 .search-reminder i{color:var(--primary);margin-top:2px;flex-shrink:0;}
 .search-reminder p{font-size:0.84rem;color:var(--secondary);line-height:1.5;}
 .results-area{max-width:860px;margin:32px auto 0;}
-.results-count{font-size:0.88rem;color:var(--secondary);margin-bottom:14px;font-weight:600;}
+.results-count{font-size:0.88rem;color:var(--secondary);margin:0;font-weight:600;}
+.results-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;min-height:38px;}
+.refresh-btn{padding:8px 14px;font-size:0.85rem;flex-shrink:0;}
+.refresh-btn:disabled{opacity:0.6;cursor:not-allowed;}
 .donor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
 .donor-card{
   background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
@@ -573,7 +576,10 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
       </div>
 
       <div class="results-area" id="resultsArea" hidden>
-        <p class="results-count" id="resultsCount"></p>
+        <div class="results-head">
+          <p class="results-count" id="resultsCount"></p>
+          <button type="button" class="btn btn-outline refresh-btn" id="refreshBtn" aria-label="Refresh donors list"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+        </div>
         <div class="donor-grid" id="donorGrid"></div>
       </div>
 
@@ -1174,7 +1180,7 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
       '</span>' +
       (lastTouched
         ? '<span class="updated-tag' + (staleFlag ? ' stale' : '') + '"><i class="fa-solid fa-clock-rotate-left"></i>Updated ' + escapeHtml(timeAgo(lastTouched)) +
-          (staleFlag ? ' &mdash; may be outdated' : '') + '</span>'
+          (staleFlag ? ', may be outdated' : '') + '</span>'
         : '') +
       (donor.mobile
         ? '<div class="donor-contact"><i class="fa-solid fa-phone"></i>' + escapeHtml(donor.mobile) + '</div>' +
@@ -1184,10 +1190,17 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
   }
 
   var searchBtn = document.getElementById('searchSubmitBtn');
+  var refreshBtn = document.getElementById('refreshBtn');
 
   function setSearchLoading(isLoading){
     if (!searchBtn) return;
     searchBtn.disabled = isLoading;
+    if (refreshBtn){
+      refreshBtn.disabled = isLoading;
+      refreshBtn.innerHTML = isLoading
+        ? '<i class="fa-solid fa-rotate-right fa-spin"></i> Refreshing...'
+        : '<i class="fa-solid fa-rotate-right"></i> Refresh';
+    }
     searchBtn.innerHTML = isLoading
       ? '<i class="fa-solid fa-spinner fa-spin"></i> Searching...'
       : '<i class="fa-solid fa-magnifying-glass"></i> Find Available Donors';
@@ -1257,6 +1270,13 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
     e.preventDefault();
     runSearch();
   });
+
+  if (refreshBtn){
+    refreshBtn.addEventListener('click', function(){
+      if (refreshBtn.disabled) return;
+      runSearch();
+    });
+  }
 
   /* ===================== REGISTRATION FORM ===================== */
   var registerForm = document.getElementById('registerForm');
