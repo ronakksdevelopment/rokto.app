@@ -1366,6 +1366,14 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
         return;
       }
 
+      /* newest registrations first; rows without a valid timestamp fall back to sheet order (later rows = newer) */
+      filtered = filtered.map(function(d){ return {d:d, i:donors.indexOf(d), t:new Date(d.timestamp || d.createdAt || '').getTime()}; })
+        .sort(function(x, y){
+          var xv = isNaN(x.t) ? -Infinity : x.t, yv = isNaN(y.t) ? -Infinity : y.t;
+          if (xv !== yv) return yv > xv ? 1 : -1;
+          return y.i - x.i;
+        }).map(function(o){ return o.d; });
+
       resultsCount.textContent = filtered.length + (filtered.length === 1 ? ' donor found' : ' donors found');
       filtered.forEach(function(d){
         donorGrid.appendChild(renderDonorCard(d));
