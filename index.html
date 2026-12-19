@@ -833,6 +833,23 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
   </div>
 </div>
 
+<div id="welcomeOverlay" class="modal-overlay" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" id="welcomeModal">
+    <div class="modal-icon"><i class="fa-solid fa-droplet"></i></div>
+    <h3 id="welcomeTitle">Welcome to ROKTO</h3>
+    <p class="modal-message">
+      ROKTO is a free community platform connecting blood donors and seekers in Agartala, West Tripura.
+      Register in a minute so others can reach you in an emergency, or search the list to find a donor near you right now.
+      ROKTO is currently in Beta.
+    </p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary btn-block" id="welcomeStart">
+        <i class="fa-solid fa-heart"></i> Got it, let's go
+      </button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function(){
   "use strict";
@@ -1526,6 +1543,49 @@ html:hover{scrollbar-color:var(--primary) var(--bg);}
   document.addEventListener('keydown', function(e){
     if (e.key === 'Escape' && !modalOverlay.hidden) closeUpdateModal();
   });
+
+  /* ===================== ONE-TIME WELCOME POPUP ===================== */
+  var welcomeOverlay = document.getElementById('welcomeOverlay');
+  var welcomeStart = document.getElementById('welcomeStart');
+  var WELCOME_SEEN_KEY = 'rokto_welcome_seen_v1';
+
+  function hasSeenWelcome(){
+    try { return localStorage.getItem(WELCOME_SEEN_KEY) === '1'; }
+    catch (err) { return false; }
+  }
+
+  function markWelcomeSeen(){
+    try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); }
+    catch (err) { /* storage unavailable (private window, blocked, etc.) - ignore */ }
+  }
+
+  function openWelcomeModal(){
+    if (!welcomeOverlay) return;
+    welcomeOverlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (welcomeStart) welcomeStart.focus();
+  }
+
+  function closeWelcomeModal(){
+    if (!welcomeOverlay) return;
+    welcomeOverlay.hidden = true;
+    document.body.style.overflow = '';
+    markWelcomeSeen();
+  }
+
+  if (welcomeOverlay && welcomeStart){
+    welcomeStart.addEventListener('click', closeWelcomeModal);
+    welcomeOverlay.addEventListener('click', function(e){
+      if (e.target === welcomeOverlay) closeWelcomeModal();
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && !welcomeOverlay.hidden) closeWelcomeModal();
+    });
+
+    if (!hasSeenWelcome()){
+      openWelcomeModal();
+    }
+  }
 
   registerForm.addEventListener('submit', function(e){
     e.preventDefault();
