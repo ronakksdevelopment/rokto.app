@@ -1,0 +1,179 @@
+name: Build APK + EXE and Publish Release
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  read-config:
+    runs-on: ubuntu-latest
+    outputs:
+      app_name: ${{ steps.cfg.outputs.app_name }}
+      app_id: ${{ steps.cfg.outputs.app_id }}
+      web_url: ${{ steps.cfg.outputs.web_url }}
+      site_dir: ${{ steps.cfg.outputs.site_dir }}
+      version: ${{ steps.cfg.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: cfg
+        run: |
+          APP_NAME=$(jq -r '.app_name' app.config.json)
+          APP_ID=$(jq -r '.app_id' app.config.json)
+          WEB_URL=$(jq -r '.web_url // ""' app.config.json)
+          SITE_DIR=$(jq -r '.site_dir // "site-source"' app.config.json)
+          VERSION="1.0.$(date +%Y%m%d%H%M)-${GITHUB_SHA::7}"
+          echo "app_name=$APP_NAME" >> "$GITHUB_OUTPUT"
+          echo "app_id=$APP_ID" >> "$GITHUB_OUTPUT"
+          echo "web_url=$WEB_URL" >> "$GITHUB_OUTPUT"
+          echo "site_dir=$SITE_DIR" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  build-apk:
+    needs: read-config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Install Capacitor
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/android
+          npm install -D @capacitor/cli
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          if [ -n "${{ needs.read-config.outputs.web_url }}" ]; then
+            cat > www/index.html <<EOF
+          <!DOCTYPE html><html><head><meta charset="utf-8">
+          <meta http-equiv="refresh" content="0; url=${{ needs.read-config.outputs.web_url }}">
+          </head><body></body></html>
+          EOF
+          else
+            cp -r "${{ needs.read-config.outputs.site_dir }}/." www/
+          fi
+      - name: Init Capacitor project
+        run: |
+          npx cap init "${{ needs.read-config.outputs.app_name }}" "${{ needs.read-config.outputs.app_id }}" --web-dir www
+          npx cap add android
+      - name: Sync Capacitor
+        run: npx cap sync android
+      - name: Decode keystore
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > android/app/release.keystore
+      - name: Build signed release APK
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        run: |
+          cd android
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file=app/release.keystore \
+            -Pandroid.injected.signing.store.password="${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" \
+            -Pandroid.injected.signing.key.alias="${{ secrets.ANDROID_KEY_ALIAS }}" \
+            -Pandroid.injected.signing.key.password="${{ secrets.ANDROID_KEY_PASSWORD }}"
+          cp app/build/outputs/apk/release/app-release.apk ../app-signed.apk
+      - name: Build unsigned debug APK (no keystore set up yet)
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' }}
+        run: |
+          cd android
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../app-signed.apk
+      - name: Rename with unique name
+        run: mv app-signed.apk "${{ needs.read-config.outputs.app_name }}-${{ needs.read-config.outputs.version }}.apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: apk-build, path: "*.apk" }
+
+  build-exe:
+    needs: read-config
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Tauri CLI
+        run: npm install -g @tauri-apps/cli
+      - name: Scaffold Tauri project
+        shell: bash
+        run: |
+          mkdir -p www
+          if [ -n "${{ needs.read-config.outputs.web_url }}" ]; then
+            cat > www/index.html <<EOF
+          <!DOCTYPE html><html><head><meta charset="utf-8">
+          <meta http-equiv="refresh" content="0; url=${{ needs.read-config.outputs.web_url }}">
+          </head><body></body></html>
+          EOF
+          else
+            cp -r "${{ needs.read-config.outputs.site_dir }}/." www/
+          fi
+      - name: Write Tauri project files
+        shell: bash
+        run: |
+          mkdir -p src-tauri/icons src-tauri/src
+          cat > src-tauri/tauri.conf.json <<EOF
+          {
+            "build": { "frontendDist": "../www" },
+            "productName": "${{ needs.read-config.outputs.app_name }}",
+            "version": "1.0.0",
+            "identifier": "${{ needs.read-config.outputs.app_id }}",
+            "app": { "windows": [{ "title": "${{ needs.read-config.outputs.app_name }}", "width": 1200, "height": 800 }] },
+            "bundle": { "active": true, "targets": ["nsis"], "icon": ["icons/icon.ico"] }
+          }
+          EOF
+          cat > src-tauri/Cargo.toml <<EOF
+          [package]
+          name = "app"
+          version = "1.0.0"
+          edition = "2021"
+          [build-dependencies]
+          tauri-build = { version = "2", features = [] }
+          [dependencies]
+          tauri = { version = "2", features = [] }
+          [[bin]]
+          name = "app"
+          path = "src/main.rs"
+          EOF
+          cat > src-tauri/build.rs <<EOF
+          fn main() { tauri_build::build() }
+          EOF
+          cat > src-tauri/src/main.rs <<EOF
+          #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+          fn main() {
+            tauri::Builder::default()
+              .run(tauri::generate_context!())
+              .expect("error while running tauri application");
+          }
+          EOF
+      - name: Build EXE installer
+        shell: bash
+        run: |
+          cd src-tauri
+          cargo tauri build || npx tauri build
+      - name: Rename with unique name
+        shell: bash
+        run: |
+          mkdir -p dist-exe
+          find src-tauri/target/release/bundle/nsis -name "*.exe" -exec cp {} "dist-exe/${{ needs.read-config.outputs.app_name }}-${{ needs.read-config.outputs.version }}-setup.exe" \;
+      - uses: actions/upload-artifact@v4
+        with: { name: exe-build, path: dist-exe/*.exe }
+
+  release:
+    needs: [read-config, build-apk, build-exe]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts }
+      - name: Create release and upload both files
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.read-config.outputs.version }}
+          name: "${{ needs.read-config.outputs.app_name }} v${{ needs.read-config.outputs.version }}"
+          files: |
+            artifacts/apk-build/*.apk
+            artifacts/exe-build/*.exe
+          generate_release_notes: true
