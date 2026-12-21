@@ -1,0 +1,9 @@
+{
+  "app_name": "Rokto",
+  "app_id": "com.ronakksdevelopment.rokto",
+  "web_url": "https://ronakksdevelopment.github.io/rokto.app/",
+  "site_dir": ".",
+  "build_apk": true,
+  "build_exe": true,
+  "icon": ""
+}
